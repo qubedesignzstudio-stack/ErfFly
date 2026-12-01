@@ -1,0 +1,100 @@
+{
+  "entities": {
+    "ErfPin": {
+      "title": "ErfPin",
+      "description": "A single corner or boundary GPS pin along an ERF parcel perimeter.",
+      "type": "object",
+      "properties": {
+        "label": {
+          "type": "string",
+          "description": "Short corner beacon label such as P1 or North Beacon."
+        },
+        "latitude": {
+          "type": "number",
+          "description": "WGS84 latitude in decimal degrees."
+        },
+        "longitude": {
+          "type": "number",
+          "description": "WGS84 longitude in decimal degrees."
+        },
+        "accuracyMeters": {
+          "type": "number",
+          "description": "Reported horizontal GPS accuracy in meters (0 for manual placement)."
+        },
+        "orderIndex": {
+          "type": "integer",
+          "description": "Zero-based vertex order around the ERF boundary polygon."
+        }
+      },
+      "required": ["label", "latitude", "longitude", "accuracyMeters", "orderIndex"]
+    },
+    "ErfSurvey": {
+      "title": "ErfSurvey",
+      "description": "A mapped ERF land parcel survey containing ordered boundary pins and computed aerial metrics.",
+      "type": "object",
+      "properties": {
+        "userId": {
+          "type": "string",
+          "description": "Firebase Auth UID of the survey owner."
+        },
+        "erfNumber": {
+          "type": "string",
+          "description": "ERF or stand identifier (1 to 60 characters)."
+        },
+        "suburbOrLocation": {
+          "type": "string",
+          "description": "Optional suburb, township, or site locality (up to 120 characters)."
+        },
+        "notes": {
+          "type": "string",
+          "description": "Optional field survey notes (up to 500 characters)."
+        },
+        "pins": {
+          "type": "array",
+          "description": "Ordered boundary pin locations (up to 50 pins).",
+          "$ref": "#/entities/ErfPin"
+        },
+        "areaSqMeters": {
+          "type": "number",
+          "description": "Computed polygon area in square meters."
+        },
+        "perimeterMeters": {
+          "type": "number",
+          "description": "Computed closed polygon perimeter in meters."
+        },
+        "pinCount": {
+          "type": "integer",
+          "description": "Number of pins in the boundary polygon."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when the ERF survey was created (submitted via FieldValue.serverTimestamp())."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when the ERF survey was last updated (submitted via FieldValue.serverTimestamp())."
+        }
+      },
+      "required": [
+        "userId",
+        "erfNumber",
+        "pins",
+        "areaSqMeters",
+        "perimeterMeters",
+        "pinCount",
+        "createdAt",
+        "updatedAt"
+      ]
+    }
+  },
+  "firestore": {
+    "/users/{userId}/erfs/{erfId}": {
+      "schema": {
+        "$ref": "#/entities/ErfSurvey"
+      },
+      "description": "Per-user collection of mapped ERF boundary surveys and aerial site plans."
+    }
+  }
+}

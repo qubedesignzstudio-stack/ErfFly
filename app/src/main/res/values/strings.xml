@@ -1,0 +1,20 @@
+<resources>
+    <string name="app_name">ErfMapper</string>
+    <string name="auth_headline">Precision ERF Boundary &amp; Aerial Mapping</string>
+    <string name="auth_subtitle">Walk your stand corners with live GPS or place pins directly on aerial satellite imagery to calculate exact area, edge lengths, and exportable aerial site views.</string>
+    <string name="auth_sign_in_google">Sign in with Google</string>
+    <string name="auth_sign_out">Sign out</string>
+    <string name="nav_map_pins">Map Pins</string>
+    <string name="nav_aerial_view">Aerial View</string>
+    <string name="nav_saved_erfs">Saved ERFs</string>
+    <string name="action_drop_gps_pin">Drop GPS Pin</string>
+    <string name="action_generate_aerial">Generate Aerial View</string>
+    <string name="action_save_erf">Save ERF</string>
+    <string name="action_export_aerial">Share Aerial PNG</string>
+    <string name="action_new_erf">New ERF</string>
+    <string name="action_sort_perimeter">Auto-Sort Perimeter</string>
+    <string name="action_undo_pin">Undo Pin</string>
+    <string name="action_clear_pins">Clear Pins</string>
+    <string name="error_min_pins_aerial">Place at least 3 boundary pins to generate an aerial view.</string>
+    <string name="error_location_denied">Location permission denied. You can still tap the map to place pins or enter coordinates manually.</string>
+</resources>

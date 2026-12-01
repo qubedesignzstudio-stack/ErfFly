@@ -1,0 +1,108 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // Global safety net: deny everything by default
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isOwner(userId) {
+      return isSignedIn() && request.auth.uid == userId;
+    }
+
+    function isValidErf(data) {
+      return data.userId is string &&
+             data.userId == request.auth.uid &&
+             data.erfNumber is string &&
+             data.erfNumber.size() >= 1 &&
+             data.erfNumber.size() <= 60 &&
+             (!('suburbOrLocation' in data) || (data.suburbOrLocation is string && data.suburbOrLocation.size() <= 120)) &&
+             (!('notes' in data) || (data.notes is string && data.notes.size() <= 500)) &&
+             data.pins is list &&
+             data.pins.size() >= 0 &&
+             data.pins.size() <= 50 &&
+             (data.pins.size() == 0 || data.pins[0] is map) &&
+             data.areaSqMeters is number &&
+             data.areaSqMeters >= 0 &&
+             data.perimeterMeters is number &&
+             data.perimeterMeters >= 0 &&
+             data.pinCount is int &&
+             data.pinCount >= 0 &&
+             data.pinCount <= 50 &&
+             data.pinCount == data.pins.size();
+    }
+
+    match /users/{userId}/erfs/{erfId} {
+      allow get: if isOwner(userId) && isValidId(erfId);
+      allow list: if isOwner(userId);
+
+      allow create: if isOwner(userId) &&
+                       isValidId(erfId) &&
+                       incoming().userId == request.auth.uid &&
+                       incoming().keys().hasAll([
+                         'userId',
+                         'erfNumber',
+                         'pins',
+                         'areaSqMeters',
+                         'perimeterMeters',
+                         'pinCount',
+                         'createdAt',
+                         'updatedAt'
+                       ]) &&
+                       incoming().keys().hasOnly([
+                         'userId',
+                         'erfNumber',
+                         'suburbOrLocation',
+                         'notes',
+                         'pins',
+                         'areaSqMeters',
+                         'perimeterMeters',
+                         'pinCount',
+                         'createdAt',
+                         'updatedAt'
+                       ]) &&
+                       incoming().createdAt is timestamp &&
+                       incoming().createdAt <= request.time &&
+                       incoming().updatedAt is timestamp &&
+                       incoming().updatedAt <= request.time &&
+                       isValidErf(incoming());
+
+      allow update: if isOwner(userId) &&
+                       isValidId(erfId) &&
+                       isValidErf(incoming()) &&
+                       incoming().userId == existing().userId &&
+                       incoming().createdAt == existing().createdAt &&
+                       incoming().updatedAt is timestamp &&
+                       incoming().updatedAt <= request.time &&
+                       incoming().diff(existing()).affectedKeys().hasOnly([
+                         'erfNumber',
+                         'suburbOrLocation',
+                         'notes',
+                         'pins',
+                         'areaSqMeters',
+                         'perimeterMeters',
+                         'pinCount',
+                         'updatedAt'
+                       ]);
+
+      allow delete: if isOwner(userId) && isValidId(erfId);
+    }
+  }
+}

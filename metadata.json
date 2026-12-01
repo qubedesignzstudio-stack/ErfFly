@@ -1,0 +1,6 @@
+{
+  "name": "ErfMapper",
+  "description": "Map ERF boundary pin locations via GPS or touch and generate scaled aerial site views with area and perimeter measurements.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
